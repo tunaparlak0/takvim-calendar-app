@@ -145,6 +145,27 @@ test('holiday failure is reported but does not stop the sync', async () => {
   expect(store.lastSync).toEqual(now);
 });
 
+test('settings changed during the sync: the dropped team is removed and gets no notice', async () => {
+  const moved = { ...derby, kickoff: '2026-12-20T17:00:00.000Z' };
+  const { deps, matches } = setup({ stored: { gs: [derby] }, fixtures: { gs: [moved] } });
+  // First read: following GS. By the time the fetch is done the user switched to Fenerbahçe.
+  const settings = [makeSettings({ team: 'gs' }), makeSettings({ team: 'fb' })];
+  deps.store.getSettings = jest.fn(async () => settings.shift() ?? makeSettings({ team: 'fb' }));
+  await syncAll(deps, now);
+  expect(matches.has('gs')).toBe(false);
+  expect(deps.notifyNow).not.toHaveBeenCalled();
+});
+
+test('matches turned off during the sync: nothing is kept and nothing is notified', async () => {
+  const moved = { ...derby, kickoff: '2026-12-20T17:00:00.000Z' };
+  const { deps, matches } = setup({ stored: { gs: [derby] }, fixtures: { gs: [moved] } });
+  const settings = [makeSettings(), makeSettings({ matchesEnabled: false })];
+  deps.store.getSettings = jest.fn(async () => settings.shift() ?? makeSettings({ matchesEnabled: false }));
+  await syncAll(deps, now);
+  expect(matches.size).toBe(0);
+  expect(deps.notifyNow).not.toHaveBeenCalled();
+});
+
 test('reschedule always called', async () => {
   const { deps } = setup({ fixtures: { gs: new Error('offline') } });
   await syncAll(deps, now);

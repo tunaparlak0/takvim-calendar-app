@@ -1,6 +1,6 @@
 import type { Match } from '@shared/contract';
 import { useSQLiteContext } from 'expo-sqlite';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { getLastSync } from '@/data/db';
 import { type ChangeBadges, getChangeBadges } from '@/data/matchesRepo';
@@ -12,6 +12,7 @@ import { buildOccurrences, type OccurrenceInput } from '@/domain/occurrences';
 import { DEFAULT_SETTINGS, type Occurrence, type Settings, type UserEvent } from '@/domain/types';
 import { configureNotifications } from '@/services/notifications';
 import { shouldSyncOnForeground } from '@/services/sync';
+import { createSyncQueue } from '@/services/syncQueue';
 import { loadCalendarInput, rescheduleFromDb, runSync } from '@/services/syncRunner';
 
 export interface AppData {
@@ -51,9 +52,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [badges, setBadges] = useState<ChangeBadges>({});
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
-  const syncingRef = useRef(false);
+  // One sync at a time; a request during a sync queues exactly one more (see syncQueue).
+  const [queue] = useState(() =>
+    createSyncQueue(async () => void (await runSync(db, new Date())), setSyncing),
+  );
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (): Promise<OccurrenceInput> => {
     const now = new Date();
     const [nextInput, nextBadges, nextLastSync] = await Promise.all([
       loadCalendarInput(db, now),
@@ -63,46 +67,33 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setInput(nextInput);
     setBadges(nextBadges);
     setLastSync(nextLastSync);
+    return nextInput;
   }, [db]);
 
   const refresh = useCallback(async () => {
-    if (syncingRef.current) return;
-    syncingRef.current = true;
-    setSyncing(true);
-    try {
-      await runSync(db, new Date());
-    } catch (error) {
-      console.warn('Sync failed:', error);
-    } finally {
-      await reload();
-      syncingRef.current = false;
-      setSyncing(false);
-    }
-  }, [db, reload]);
+    await queue.request();
+    await reload().catch((error) => console.warn('Reload failed:', error));
+  }, [queue, reload]);
 
   const afterWrite = useCallback(async () => {
     await reload();
     await rescheduleFromDb(db, new Date());
   }, [db, reload]);
 
-  // First load, then a sync once onboarding is done.
+  // First load, then a sync when onboarding is already done (otherwise updateSettings starts it).
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      await configureNotifications();
-      await reload();
+      await configureNotifications().catch((error) => console.warn('Notification setup failed:', error));
+      const loaded = await reload().catch(() => EMPTY_INPUT);
       if (cancelled) return;
       setReady(true);
+      if (loaded.settings.onboardingDone) void refresh();
     })();
     return () => {
       cancelled = true;
     };
-  }, [reload]);
-
-  const onboardingDone = input.settings.onboardingDone;
-  useEffect(() => {
-    if (ready && onboardingDone) void refresh();
-  }, [ready, onboardingDone, refresh]);
+  }, [reload, refresh]);
 
   // Sync again when the app returns to the foreground after a while.
   useEffect(() => {
@@ -119,7 +110,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       const before = input.settings;
       const after = await saveSettings(db, patch);
       const matchChange = MATCH_KEYS.some((k) => before[k] !== after[k]);
-      if (matchChange && after.onboardingDone) {
+      const justOnboarded = !before.onboardingDone && after.onboardingDone;
+      if ((matchChange || justOnboarded) && after.onboardingDone) {
         await reload();
         await refresh();
       } else {

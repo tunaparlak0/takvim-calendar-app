@@ -48,16 +48,21 @@ function changeNotices(changes: FixtureChange[], matches: Match[], settings: Set
   });
 }
 
-async function syncTeam(deps: SyncDeps, team: TeamKey, settings: Settings, now: Date): Promise<boolean> {
+/** Stores a team's fresh fixtures; returns the change notices it would send, or null on failure. */
+async function syncTeam(
+  deps: SyncDeps,
+  team: TeamKey,
+  settings: Settings,
+  now: Date,
+): Promise<{ team: TeamKey; notices: PlannedNotification[] } | null> {
   try {
     const doc = await deps.api.fetchFixtures(team);
     const previous = await deps.store.getMatches([team]);
     const changes = diffFixtures(previous, doc.matches, now);
     await deps.store.replaceTeamMatches(team, doc.matches, changes, now);
-    for (const notice of changeNotices(changes, doc.matches, settings, now)) await deps.notifyNow(notice);
-    return true;
+    return { team, notices: changeNotices(changes, doc.matches, settings, now) };
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -83,8 +88,22 @@ export async function syncAll(deps: SyncDeps, now: Date): Promise<SyncResult> {
   await deps.store.deleteMatchesExcept(teams);
 
   const failedTeams: TeamKey[] = [];
+  const synced: { team: TeamKey; notices: PlannedNotification[] }[] = [];
   for (const team of teams) {
-    if (!(await syncTeam(deps, team, settings, now))) failedTeams.push(team);
+    const result = await syncTeam(deps, team, settings, now);
+    if (result) synced.push(result);
+    else failedTeams.push(team);
+  }
+
+  // The user may have changed teams or turned matches off while we were fetching.
+  const latest = await deps.store.getSettings();
+  const stillFollowed = followedTeams(latest);
+  await deps.store.deleteMatchesExcept(stillFollowed);
+  if (latest.notificationsEnabled && latest.notifyMatches) {
+    for (const { team, notices } of synced) {
+      if (!stillFollowed.includes(team)) continue;
+      for (const notice of notices) await deps.notifyNow(notice);
+    }
   }
 
   const holidaysFailed = !(await syncHolidays(deps, now));
