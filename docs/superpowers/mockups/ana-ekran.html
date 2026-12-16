@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>ana-ekran</title>
+<style>body{font-family:system-ui,sans-serif;background:#1b1b1d;color:#eee;padding:24px}h2{margin:0 0 4px}.subtitle{color:#aaa;margin:0 0 16px}</style></head><body>
+<style>
+  .phones { zoom: 0.8; display: flex; flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-start; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 300px; }
+  .phone { width: 300px; height: 610px; border: 9px solid #1d1d1f; border-radius: 38px; background: #f6f5f2; overflow: hidden; color: #1d1d1f; font-size: 13px; line-height: 1.35; text-align: left; }
+  .ph-top { padding: 18px 18px 8px; }
+  .ph-date { font-size: 12px; color: #6b6b70; text-transform: uppercase; letter-spacing: .04em; }
+  .ph-title { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .ph-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sec { font-size: 11px; font-weight: 700; color: #8a8a90; text-transform: uppercase; letter-spacing: .06em; margin: 6px 4px -2px; }
+  .card { background: #fff; border-radius: 14px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+  .bday { background: #fde8ef; } .match { background: #fff1d6; } .hol { background: #e3f1e6; } .nat { background: #fde4e1; }
+  .t { font-weight: 600; } .s { font-size: 11.5px; color: #6b6b70; }
+  .grow { flex: 1; min-width: 0; }
+  .chip { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: #efeee9; color: #55555a; white-space: nowrap; }
+  .chip.hot { background: #a51c30; color: #fff; }
+  .chip.gold { background: #f4b400; color: #3a2a00; }
+  .match-hero { background: linear-gradient(135deg, #a51c30, #7d1424); color: #fff; border-radius: 16px; padding: 14px; }
+  .match-hero .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+  .match-hero .teams { font-size: 17px; font-weight: 700; margin: 6px 0 4px; }
+  .match-hero .meta { font-size: 12px; opacity: .9; }
+  .match-hero .cd { margin-top: 10px; display: inline-block; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+  .week { display: flex; justify-content: space-between; background: #fff; border-radius: 14px; padding: 8px 6px; }
+  .day { width: 34px; text-align: center; padding: 5px 0 6px; border-radius: 10px; }
+  .day .dn { font-size: 10px; color: #8a8a90; } .day .dd { font-size: 15px; font-weight: 700; margin-top: 1px; }
+  .day.today { background: #1d1d1f; color: #fff; } .day.today .dn { color: #cfcfd4; }
+  .dots { display: flex; gap: 3px; justify-content: center; height: 6px; margin-top: 3px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .d-b { background: #e0567d; } .d-m { background: #f4b400; } .d-h { background: #3f9b56; }
+  .rank { font-size: 11px; font-weight: 800; color: #b3b3b8; width: 14px; text-align: center; flex: none; }
+  .bigcd { text-align: right; flex: none; }
+  .bigcd .n { font-size: 18px; font-weight: 800; line-height: 1; } .bigcd .u { font-size: 10px; color: #8a8a90; }
+  .today-banner { background: #1d1d1f; color: #fff; border-radius: 16px; padding: 14px; }
+  .today-banner .s { color: #cfcfd4; }
+  .opt-label { font-weight: 700; font-size: 15px; }
+  .opt-desc { font-size: 12.5px; color: #6b6b70; text-align: center; max-width: 290px; }
+  .card.option, .phone-col.option { cursor: pointer; }
+</style>
+
+<h2>Uygulama açılınca ilk ne görünsün?</h2>
+<p class="subtitle">Aynı veriyle üç farklı ana ekran. Örnek gün: 16 Aralık 2026 Çarşamba, seçili takım: Galatasaray. Kişiler ve doğum günleri uydurma.</p>
+
+<div class="options phones">
+
+  <!-- A -->
+  <div class="option phone-col" data-choice="a">
+    <div class="opt-label">A · Bölümlü akış</div>
+    <div class="phone">
+      <div class="ph-top">
+        <div class="ph-date">16 Aralık 2026 · Çarşamba</div>
+        <div class="ph-title">Bugün</div>
+      </div>
+      <div class="ph-body">
+        <div class="card"><div class="row">
+          <div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Can'ın doğum günü</div><div class="s">Bugün · 27 yaşına giriyor</div></div>
+          <span class="chip hot">Bugün</span>
+        </div></div>
+
+        <div class="sec">Sıradaki maç</div>
+        <div class="match-hero">
+          <div class="lbl">Süper Lig</div>
+          <div class="teams">Galatasaray – Alanyaspor</div>
+          <div class="meta">19 Aralık Cumartesi · 19:00 · İç saha</div>
+          <div class="cd">3 gün kaldı</div>
+        </div>
+
+        <div class="sec">Bu hafta</div>
+        <div class="card"><div class="row">
+          <div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Ayşe'nin doğum günü</div><div class="s">18 Aralık Cuma</div></div>
+          <span class="chip">2 gün</span>
+        </div></div>
+
+        <div class="sec">Yaklaşan önemli</div>
+        <div class="card"><div class="row">
+          <div class="ico hol">🎉</div>
+          <div class="grow"><div class="t">Yılbaşı</div><div class="s">1 Ocak Cuma · Resmî tatil</div></div>
+          <span class="chip">16 gün</span>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Feyenoord</div><div class="s">19 Ocak · Şampiyonlar Ligi</div></div>
+          <span class="chip">34 gün</span>
+        </div></div>
+      </div>
+    </div>
+    <div class="opt-desc">Sabit bölümler: Bugün, Sıradaki maç, Bu hafta, Yaklaşan önemli. Maç her zaman kendi kartında.</div>
+  </div>
+
+  <!-- B -->
+  <div class="option phone-col" data-choice="b">
+    <div class="opt-label">B · Hafta şeridi</div>
+    <div class="phone">
+      <div class="ph-top">
+        <div class="ph-date">Aralık 2026</div>
+        <div class="ph-title">Bu hafta</div>
+      </div>
+      <div class="ph-body">
+        <div class="week">
+          <div class="day"><div class="dn">Pzt</div><div class="dd">14</div><div class="dots"></div></div>
+          <div class="day"><div class="dn">Sal</div><div class="dd">15</div><div class="dots"></div></div>
+          <div class="day today"><div class="dn">Çar</div><div class="dd">16</div><div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="day"><div class="dn">Per</div><div class="dd">17</div><div class="dots"></div></div>
+          <div class="day"><div class="dn">Cum</div><div class="dd">18</div><div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="day"><div class="dn">Cmt</div><div class="dd">19</div><div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="day"><div class="dn">Paz</div><div class="dd">20</div><div class="dots"></div></div>
+        </div>
+
+        <div class="sec">Çarşamba, 16 Aralık</div>
+        <div class="card"><div class="row">
+          <div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Can'ın doğum günü</div><div class="s">Tüm gün</div></div>
+        </div></div>
+
+        <div class="sec">Sıradaki maç</div>
+        <div class="card"><div class="row">
+          <div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Alanyaspor</div><div class="s">Cmt 19 Aralık · 19:00 · Süper Lig</div></div>
+          <span class="chip gold">3 gün</span>
+        </div></div>
+
+        <div class="sec">Yaklaşan önemli</div>
+        <div class="card"><div class="row">
+          <div class="ico hol">🎉</div>
+          <div class="grow"><div class="t">Yılbaşı</div><div class="s">1 Ocak Cuma</div></div>
+          <span class="chip">16 gün</span>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Feyenoord</div><div class="s">19 Ocak · Şampiyonlar Ligi</div></div>
+          <span class="chip">34 gün</span>
+        </div></div>
+      </div>
+    </div>
+    <div class="opt-desc">Üstte haftanın 7 günü, renkli noktalar o günde ne olduğunu gösterir. Bir güne dokununca altta o günün listesi açılır.</div>
+  </div>
+
+  <!-- C -->
+  <div class="option phone-col" data-choice="c">
+    <div class="opt-label">C · Önem sıralı tek liste</div>
+    <div class="phone">
+      <div class="ph-top">
+        <div class="ph-date">16 Aralık 2026 · Çarşamba</div>
+        <div class="ph-title">Gündemin</div>
+      </div>
+      <div class="ph-body">
+        <div class="today-banner"><div class="row">
+          <div class="ico bday" style="background:#3a3a3e">🎂</div>
+          <div class="grow"><div class="t">Bugün Can'ın doğum günü</div><div class="s">Mesaj atmayı unutma</div></div>
+        </div></div>
+
+        <div class="card"><div class="row">
+          <div class="rank">1</div><div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Alanyaspor</div><div class="s">Cmt 19:00 · Süper Lig</div></div>
+          <div class="bigcd"><div class="n">3</div><div class="u">gün</div></div>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="rank">2</div><div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Ayşe'nin doğum günü</div><div class="s">Cuma</div></div>
+          <div class="bigcd"><div class="n">2</div><div class="u">gün</div></div>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="rank">3</div><div class="ico hol">🎉</div>
+          <div class="grow"><div class="t">Yılbaşı</div><div class="s">Resmî tatil</div></div>
+          <div class="bigcd"><div class="n">16</div><div class="u">gün</div></div>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="rank">4</div><div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Feyenoord</div><div class="s">Şampiyonlar Ligi</div></div>
+          <div class="bigcd"><div class="n">34</div><div class="u">gün</div></div>
+        </div></div>
+        <div class="card"><div class="row">
+          <div class="rank">5</div><div class="ico nat">🇹🇷</div>
+          <div class="grow"><div class="t">Türkiye – Slovakya</div><div class="s">EURO 2028 elemeleri</div></div>
+          <div class="bigcd"><div class="n">100</div><div class="u">gün</div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="opt-desc">Bölüm yok: bugünün etkinliği en üstte, altında her şey tek listede önem ve yakınlığa göre sıralı, büyük geri sayımla.</div>
+  </div>
+
+</div>
+
+</body></html>

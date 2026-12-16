@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>ana-ekran-v2</title>
+<style>body{font-family:system-ui,sans-serif;background:#1b1b1d;color:#eee;padding:24px}h2{margin:0 0 4px}.subtitle{color:#aaa;margin:0 0 16px}</style></head><body>
+<style>
+  .phones { zoom: 0.8; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: 18px; justify-content: center; margin-top: 8px; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 300px; }
+  .phone { width: 300px; height: 640px; border: 9px solid #1d1d1f; border-radius: 38px; background: #f6f5f2; overflow: hidden; color: #1d1d1f; font-size: 13px; line-height: 1.35; text-align: left; }
+  .ph-top { padding: 18px 18px 8px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .ph-date { font-size: 12px; color: #6b6b70; text-transform: uppercase; letter-spacing: .04em; }
+  .ph-title { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .ph-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .sec { font-size: 11px; font-weight: 700; color: #8a8a90; text-transform: uppercase; letter-spacing: .06em; margin: 5px 4px -2px; }
+  .card { background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+  .bday { background: #fde8ef; } .match { background: #fff1d6; } .hol { background: #e3f1e6; } .nat { background: #fde4e1; }
+  .t { font-weight: 600; } .s { font-size: 11.5px; color: #6b6b70; }
+  .grow { flex: 1; min-width: 0; }
+  .chip { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: #efeee9; color: #55555a; white-space: nowrap; }
+  .chip.hot { background: #a51c30; color: #fff; }
+  .cal-btn { background: #1d1d1f; color: #fff; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 99px; white-space: nowrap; }
+  .match-hero { background: linear-gradient(135deg, #a51c30, #7d1424); color: #fff; border-radius: 16px; padding: 13px 14px; }
+  .match-hero .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+  .match-hero .teams { font-size: 17px; font-weight: 700; margin: 5px 0 3px; }
+  .match-hero .meta { font-size: 12px; opacity: .9; }
+  .match-hero .cd { margin-top: 9px; display: inline-block; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+  .week { display: flex; justify-content: space-between; background: #fff; border-radius: 14px; padding: 7px 6px; }
+  .day { width: 34px; text-align: center; padding: 5px 0 6px; border-radius: 10px; }
+  .day .dn { font-size: 10px; color: #8a8a90; } .day .dd { font-size: 15px; font-weight: 700; margin-top: 1px; }
+  .day.today { background: #1d1d1f; color: #fff; } .day.today .dn { color: #cfcfd4; }
+  .dots { display: flex; gap: 3px; justify-content: center; height: 6px; margin-top: 3px; }
+  .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; }
+  .d-b { background: #e0567d; } .d-m { background: #f4b400; } .d-h { background: #3f9b56; }
+  /* month */
+  .mhead { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 6px; }
+  .mhead .nav { font-size: 20px; color: #8a8a90; padding: 0 6px; }
+  .mgrid { background: #fff; border-radius: 14px; padding: 8px 6px; display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+  .mgrid .wd { font-size: 10px; color: #8a8a90; text-align: center; padding-bottom: 4px; }
+  .mc { text-align: center; padding: 5px 0 4px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
+  .mc.past { color: #b3b3b8; }
+  .mc.today { background: #1d1d1f; color: #fff; }
+  .mc.sel { outline: 2px solid #a51c30; outline-offset: -2px; }
+  .legend { display: flex; gap: 12px; justify-content: center; font-size: 10.5px; color: #6b6b70; margin-top: 2px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .back { font-size: 12px; color: #6b6b70; padding: 14px 18px 0; }
+  /* settings */
+  .set-group { background: #fff; border-radius: 14px; overflow: hidden; }
+  .set-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-bottom: 1px solid #efeee9; }
+  .set-row:last-child { border-bottom: none; }
+  .tog { width: 38px; height: 22px; border-radius: 99px; background: #34c759; position: relative; flex: none; }
+  .tog::after { content: ""; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c7c7cc; flex: none; }
+  .radio.on { border: 6px solid #a51c30; }
+  .crest { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+  .note { font-size: 11px; color: #8a8a90; padding: 0 6px; }
+  .opt-label { font-weight: 700; font-size: 15px; }
+  .opt-desc { font-size: 12.5px; color: #6b6b70; text-align: center; max-width: 290px; }
+</style>
+
+<h2>A, hafta şeridi ve tam takvimle</h2>
+<p class="subtitle">Soldan sağa: ana ekran → "Takvim" butonuyla açılan ay görünümü → maçların açılıp kapatıldığı ayar. Maçlar gerçek Galatasaray fikstürü, kişiler uydurma.</p>
+
+<div class="phones">
+
+  <!-- 1. Home -->
+  <div class="phone-col">
+    <div class="opt-label">1 · Ana ekran</div>
+    <div class="phone">
+      <div class="ph-top">
+        <div>
+          <div class="ph-date">16 Aralık 2026 · Çarşamba</div>
+          <div class="ph-title">Bugün</div>
+        </div>
+        <div class="cal-btn">📅 Takvim</div>
+      </div>
+      <div class="ph-body">
+        <div class="week">
+          <div class="day"><div class="dn">Pzt</div><div class="dd">14</div><div class="dots"></div></div>
+          <div class="day"><div class="dn">Sal</div><div class="dd">15</div><div class="dots"></div></div>
+          <div class="day today"><div class="dn">Çar</div><div class="dd">16</div><div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="day"><div class="dn">Per</div><div class="dd">17</div><div class="dots"></div></div>
+          <div class="day"><div class="dn">Cum</div><div class="dd">18</div><div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="day"><div class="dn">Cmt</div><div class="dd">19</div><div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="day"><div class="dn">Paz</div><div class="dd">20</div><div class="dots"></div></div>
+        </div>
+
+        <div class="card"><div class="row">
+          <div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Can'ın doğum günü</div><div class="s">Bugün · 27 yaşına giriyor</div></div>
+          <span class="chip hot">Bugün</span>
+        </div></div>
+
+        <div class="sec">Sıradaki maç</div>
+        <div class="match-hero">
+          <div class="lbl">Süper Lig</div>
+          <div class="teams">Galatasaray – Alanyaspor</div>
+          <div class="meta">19 Aralık Cumartesi · 19:00 · İç saha</div>
+          <div class="cd">3 gün kaldı</div>
+        </div>
+
+        <div class="sec">Bu hafta</div>
+        <div class="card"><div class="row">
+          <div class="ico bday">🎂</div>
+          <div class="grow"><div class="t">Ayşe'nin doğum günü</div><div class="s">18 Aralık Cuma</div></div>
+          <span class="chip">2 gün</span>
+        </div></div>
+
+        <div class="sec">Yaklaşan önemli</div>
+        <div class="card"><div class="row">
+          <div class="ico hol">🎉</div>
+          <div class="grow"><div class="t">Yılbaşı</div><div class="s">1 Ocak Cuma · Resmî tatil</div></div>
+          <span class="chip">16 gün</span>
+        </div></div>
+      </div>
+    </div>
+    <div class="opt-desc">A aynen duruyor, başlığın altına hafta şeridi eklendi. Sağ üstteki "Takvim" butonu tam takvimi açar.</div>
+  </div>
+
+  <!-- 2. Month -->
+  <div class="phone-col">
+    <div class="opt-label">2 · Tam takvim (ay ay)</div>
+    <div class="phone">
+      <div class="back">‹ Bugün</div>
+      <div class="mhead">
+        <span class="nav">‹</span>
+        <div class="ph-title" style="margin:0">Aralık 2026</div>
+        <span class="nav">›</span>
+      </div>
+      <div class="ph-body">
+        <div class="mgrid">
+          <div class="wd">Pzt</div><div class="wd">Sal</div><div class="wd">Çar</div><div class="wd">Per</div><div class="wd">Cum</div><div class="wd">Cmt</div><div class="wd">Paz</div>
+          <div></div>
+          <div class="mc past">1<div class="dots"></div></div>
+          <div class="mc past">2<div class="dots"></div></div>
+          <div class="mc past">3<div class="dots"></div></div>
+          <div class="mc past">4<div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="mc past">5<div class="dots"></div></div>
+          <div class="mc past">6<div class="dots"></div></div>
+          <div class="mc past">7<div class="dots"></div></div>
+          <div class="mc past">8<div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="mc past">9<div class="dots"></div></div>
+          <div class="mc past">10<div class="dots"></div></div>
+          <div class="mc past">11<div class="dots"></div></div>
+          <div class="mc past">12<div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="mc past">13<div class="dots"></div></div>
+          <div class="mc past">14<div class="dots"></div></div>
+          <div class="mc past">15<div class="dots"></div></div>
+          <div class="mc today">16<div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="mc">17<div class="dots"></div></div>
+          <div class="mc">18<div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="mc sel">19<div class="dots"><span class="dot d-m"></span></div></div>
+          <div class="mc">20<div class="dots"></div></div>
+          <div class="mc">21<div class="dots"></div></div>
+          <div class="mc">22<div class="dots"><span class="dot d-b"></span></div></div>
+          <div class="mc">23<div class="dots"></div></div>
+          <div class="mc">24<div class="dots"></div></div>
+          <div class="mc">25<div class="dots"></div></div>
+          <div class="mc">26<div class="dots"></div></div>
+          <div class="mc">27<div class="dots"></div></div>
+          <div class="mc">28<div class="dots"></div></div>
+          <div class="mc">29<div class="dots"></div></div>
+          <div class="mc">30<div class="dots"></div></div>
+          <div class="mc">31<div class="dots"></div></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot d-b"></i>Doğum günü</span>
+          <span><i class="dot d-m"></i>Maç</span>
+          <span><i class="dot d-h"></i>Tatil</span>
+        </div>
+
+        <div class="sec">Cumartesi, 19 Aralık</div>
+        <div class="card"><div class="row">
+          <div class="ico match">⚽</div>
+          <div class="grow"><div class="t">Galatasaray – Alanyaspor</div><div class="s">19:00 · Süper Lig</div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="opt-desc">Ay ay geçilir. Noktalar o günde ne olduğunu gösterir, bir güne dokununca altta o günün etkinlikleri çıkar.</div>
+  </div>
+
+  <!-- 3. Settings -->
+  <div class="phone-col">
+    <div class="opt-label">3 · Maç ayarı</div>
+    <div class="phone">
+      <div class="back">‹ Ayarlar</div>
+      <div class="ph-top" style="padding-top:8px">
+        <div class="ph-title">Maçlar</div>
+      </div>
+      <div class="ph-body">
+        <div class="set-group">
+          <div class="set-row">
+            <div class="grow"><div class="t">Maçları takvimde göster</div><div class="s">Kapalıyken hiçbir yerde maç görünmez</div></div>
+            <div class="tog"></div>
+          </div>
+        </div>
+
+        <div class="sec">Takımın</div>
+        <div class="set-group">
+          <div class="set-row"><div class="crest" style="background:linear-gradient(90deg,#a51c30 50%,#f4b400 50%)"></div><div class="grow t">Galatasaray</div><div class="radio on"></div></div>
+          <div class="set-row"><div class="crest" style="background:linear-gradient(90deg,#002d72 50%,#ffd200 50%)"></div><div class="grow t">Fenerbahçe</div><div class="radio"></div></div>
+          <div class="set-row"><div class="crest" style="background:linear-gradient(90deg,#111 50%,#fff 50%);border:1px solid #ccc"></div><div class="grow t">Beşiktaş</div><div class="radio"></div></div>
+          <div class="set-row"><div class="crest" style="background:linear-gradient(90deg,#7b1e3a 50%,#5fa8d3 50%)"></div><div class="grow t">Trabzonspor</div><div class="radio"></div></div>
+        </div>
+        <div class="note">Süper Lig ve Avrupa kupası maçları gösterilir.</div>
+
+        <div class="set-group">
+          <div class="set-row">
+            <div class="ico nat">🇹🇷</div>
+            <div class="grow"><div class="t">Türkiye milli takımı</div><div class="s">Elemeler, Uluslar Ligi, turnuvalar</div></div>
+            <div class="tog"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="opt-desc">Maçlar tek bir anahtarla açılıp kapanır ve bu tüm uygulamayı etkiler: ana ekran, tam takvim, bildirimler. Takım tek seçimli.</div>
+  </div>
+
+</div>
+
+</body></html>
