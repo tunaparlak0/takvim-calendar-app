@@ -2,12 +2,19 @@ import type { Match, MatchStatus, TeamKey } from '../../shared/contract';
 import { turkishStageName, turkishTeamName } from './names';
 import { CLUB_SLUGS, COMPETITIONS, ESPN_ID_TO_CLUB, ESPN_TEAM_IDS, NATIONAL_SLUGS } from './teams';
 
-const BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams';
+const BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 
-/** Upcoming and finished schedules across all competitions of a team. */
-export function scheduleUrls(team: TeamKey): [upcoming: string, finished: string] {
-  const url = `${BASE}/${ESPN_TEAM_IDS[team]}/schedule`;
-  return [`${url}?fixture=true`, url];
+const teamSchedule = (slug: string, team: TeamKey) => `${BASE}/${slug}/teams/${ESPN_TEAM_IDS[team]}/schedule`;
+
+/**
+ * Where a team's matches come from. Upcoming matches use ESPN's all-competitions
+ * endpoint. For the national team that endpoint answers finished matches with an
+ * empty body, so finished matches are asked per competition instead.
+ */
+export function scheduleUrls(team: TeamKey): { upcoming: string; finished: string[] } {
+  const all = teamSchedule('all', team);
+  const finished = team === 'tr' ? [...NATIONAL_SLUGS].map((slug) => teamSchedule(slug, team)) : [all];
+  return { upcoming: `${all}?fixture=true`, finished };
 }
 
 type Obj = Record<string, unknown>;

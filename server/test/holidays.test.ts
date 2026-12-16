@@ -28,6 +28,7 @@ describe('holidayKey', () => {
   it('slugifies Turkish names', () => {
     expect(holidayKey('Ulusal Egemenlik ve Çocuk Bayramı')).toBe('ulusal-egemenlik-ve-cocuk-bayrami');
     expect(holidayKey("Atatürk'ü Anma, Gençlik ve Spor Bayramı")).toBe('ataturk-u-anma-genclik-ve-spor-bayrami');
+    expect(holidayKey('Demokrasi ve Millî Birlik Günü')).toBe('demokrasi-ve-milli-birlik-gunu');
   });
 
   it('drops the day number so every day of a holiday shares one key', () => {

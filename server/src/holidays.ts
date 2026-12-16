@@ -25,6 +25,9 @@ export function holidayKey(localName: string): string {
     .replace(DAY_NUMBER, '')
     .toLocaleLowerCase('tr')
     .replace(/[çğıöşü]/g, (ch) => ASCII[ch])
+    // Circumflex letters such as the î in "Millî".
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }

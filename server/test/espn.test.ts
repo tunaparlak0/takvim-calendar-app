@@ -94,9 +94,21 @@ describe('mergeMatches', () => {
 
 describe('scheduleUrls', () => {
   it('builds the upcoming and finished URLs from the all-competitions endpoint', () => {
-    expect(scheduleUrls('gs')).toEqual([
-      'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule?fixture=true',
-      'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule',
-    ]);
+    expect(scheduleUrls('gs')).toEqual({
+      upcoming: 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule?fixture=true',
+      finished: ['https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule'],
+    });
+  });
+
+  // ESPN answers the national team's all-competitions finished schedule with an empty body.
+  it('asks each national competition separately for finished matches', () => {
+    const urls = scheduleUrls('tr');
+    expect(urls.upcoming).toBe(
+      'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/465/schedule?fixture=true',
+    );
+    expect(urls.finished).toHaveLength(6);
+    expect(urls.finished).toContain(
+      'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/teams/465/schedule',
+    );
   });
 });
