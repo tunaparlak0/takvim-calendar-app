@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TeamPicker } from '@/components/TeamPicker';
+import { onboardingResult } from '@/domain/onboarding';
 import { registerBackgroundSync } from '@/services/backgroundSync';
 import { requestNotificationPermission } from '@/services/notifications';
 import { useAppData } from '@/state/AppDataProvider';
@@ -20,14 +21,8 @@ export default function Onboarding() {
 
   async function finish(askPermission: boolean) {
     setSaving(true);
-    if (askPermission) await requestNotificationPermission();
-    const chosenTeam = team ?? null;
-    await updateSettings({
-      team: chosenTeam,
-      nationalTeam,
-      matchesEnabled: chosenTeam !== null || nationalTeam,
-      onboardingDone: true,
-    });
+    const notificationsGranted = askPermission ? await requestNotificationPermission() : false;
+    await updateSettings(onboardingResult({ team: team ?? null, nationalTeam, notificationsGranted }));
     await registerBackgroundSync().catch(() => {});
     // The root layout's guard moves to the home screen once onboardingDone is saved.
   }

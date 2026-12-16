@@ -35,6 +35,17 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return asked.granted;
 }
 
+/**
+ * The value the notifications switch ends up with: turning it on asks for
+ * permission and stays off when the system says no.
+ */
+export async function resolveNotificationsSwitch(
+  wanted: boolean,
+  requestPermission: () => Promise<boolean> = requestNotificationPermission,
+): Promise<boolean> {
+  return wanted ? requestPermission() : false;
+}
+
 /** Replaces every scheduled notification with the given plan. */
 export async function applyNotificationPlan(plan: PlannedNotification[]): Promise<void> {
   if (isWeb()) return;

@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { applyNotificationPlan, IMPORTANT_CHANNEL_ID, showNow } from '../notifications';
+import { applyNotificationPlan, IMPORTANT_CHANNEL_ID, resolveNotificationsSwitch, showNow } from '../notifications';
 
 jest.mock('expo-notifications', () => ({
   cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
@@ -28,6 +28,24 @@ test('applyNotificationPlan cancels then schedules each item with a date trigger
   const cancelOrder = mocked.cancelAllScheduledNotificationsAsync.mock.invocationCallOrder[0];
   const scheduleOrder = mocked.scheduleNotificationAsync.mock.invocationCallOrder[0];
   expect(cancelOrder).toBeLessThan(scheduleOrder);
+});
+
+describe('resolveNotificationsSwitch', () => {
+  test('turning on asks for permission and stays off when it is denied', async () => {
+    const denied = jest.fn(async () => false);
+    await expect(resolveNotificationsSwitch(true, denied)).resolves.toBe(false);
+    expect(denied).toHaveBeenCalledTimes(1);
+  });
+
+  test('turning on with permission granted', async () => {
+    await expect(resolveNotificationsSwitch(true, async () => true)).resolves.toBe(true);
+  });
+
+  test('turning off never asks', async () => {
+    const request = jest.fn(async () => true);
+    await expect(resolveNotificationsSwitch(false, request)).resolves.toBe(false);
+    expect(request).not.toHaveBeenCalled();
+  });
 });
 
 test('showNow presents a notification at once', async () => {

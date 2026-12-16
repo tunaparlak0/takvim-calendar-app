@@ -1,17 +1,20 @@
+import { useState } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import { Group, SectionLabel, SwitchRow } from '@/components/Field';
 import { Screen } from '@/components/Screen';
-import { requestNotificationPermission } from '@/services/notifications';
+import { resolveNotificationsSwitch } from '@/services/notifications';
 import { useAppData } from '@/state/AppDataProvider';
 import { useThemeColors } from '@/theme/colors';
 
 export default function NotificationSettings() {
   const c = useThemeColors();
   const { settings, updateSettings } = useAppData();
+  const [denied, setDenied] = useState(false);
   const off = !settings.notificationsEnabled;
 
-  async function setEnabled(enabled: boolean) {
-    if (enabled) await requestNotificationPermission();
+  async function setEnabled(wanted: boolean) {
+    const enabled = await resolveNotificationsSwitch(wanted);
+    setDenied(wanted && !enabled);
     await updateSettings({ notificationsEnabled: enabled });
   }
 
@@ -26,6 +29,11 @@ export default function NotificationSettings() {
           last
         />
       </Group>
+      {denied && Platform.OS !== 'web' ? (
+        <Text style={[styles.note, { color: c.danger }]}>
+          Bildirim izni verilmedi. Açmak için telefonun Ayarlar uygulamasında Takvim için bildirimlere izin ver.
+        </Text>
+      ) : null}
 
       <SectionLabel>Hangi etkinlikler</SectionLabel>
       <Group>
