@@ -59,12 +59,21 @@ export default function Home() {
             <Text style={[styles.date, { color: c.muted }]}>{formatLongDate(today)}</Text>
             <Text style={[styles.title, { color: c.text }]}>Bugün</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/calendar')}
-            style={[styles.calendarButton, { backgroundColor: c.text }]}>
-            <Text style={[styles.calendarButtonText, { color: c.background }]}>📅 Takvim</Text>
-          </Pressable>
+          <View style={styles.headerButtons}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Ayarlar"
+              onPress={() => router.push('/settings')}
+              style={[styles.iconButton, { backgroundColor: c.chip }]}>
+              <Text style={[styles.iconButtonText, { color: c.text }]}>⚙︎</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/calendar')}
+              style={[styles.calendarButton, { backgroundColor: c.text }]}>
+              <Text style={[styles.calendarButtonText, { color: c.background }]}>📅 Takvim</Text>
+            </Pressable>
+          </View>
         </View>
 
         <WeekStrip
@@ -129,6 +138,9 @@ const styles = StyleSheet.create({
   headerText: { flexShrink: 1 },
   date: { fontSize: 12.5, letterSpacing: 0.4, textTransform: 'uppercase' },
   title: { fontSize: 30, fontWeight: '800', marginTop: 2 },
+  headerButtons: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  iconButton: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  iconButtonText: { fontSize: 18 },
   calendarButton: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 99 },
   calendarButtonText: { fontSize: 14, fontWeight: '700' },
   list: { gap: 8 },
