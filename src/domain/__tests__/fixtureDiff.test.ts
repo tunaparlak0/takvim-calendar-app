@@ -20,6 +20,20 @@ describe('diffFixtures', () => {
     ]);
   });
 
+  test('a placeholder time moving on the same day is not a change', () => {
+    const before = makeMatch({ id: '1', kickoff: '2027-02-07T20:00:00.000Z', timeConfirmed: false });
+    const after = { ...before, kickoff: '2027-02-07T17:00:00.000Z' };
+    expect(diffFixtures([before], [after], now)).toEqual([]);
+  });
+
+  test('an unconfirmed match moving to another day is a change', () => {
+    const before = makeMatch({ id: '1', kickoff: '2027-02-07T20:00:00.000Z', timeConfirmed: false });
+    const after = { ...before, kickoff: '2027-02-08T20:00:00.000Z' };
+    expect(diffFixtures([before], [after], now)).toEqual([
+      { matchId: '1', kind: 'timeChanged', previousKickoff: '2027-02-07T20:00:00.000Z', kickoff: '2027-02-08T20:00:00.000Z' },
+    ]);
+  });
+
   test('unchanged matches give nothing', () => {
     const m = makeMatch({ id: '1' });
     expect(diffFixtures([m], [{ ...m }], now)).toEqual([]);

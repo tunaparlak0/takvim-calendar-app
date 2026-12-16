@@ -1,4 +1,5 @@
 import type { Match } from '@shared/contract';
+import { toLocalDate } from './dates';
 import type { FixtureChange, FixtureChangeKind } from './types';
 
 export const BADGE_DAYS = 3;
@@ -17,7 +18,10 @@ export function diffFixtures(previous: Match[], next: Match[], now: Date): Fixtu
     if (!old || Date.parse(m.kickoff) <= now.getTime()) continue;
     let kind: FixtureChangeKind | null = null;
     if (!old.timeConfirmed && m.timeConfirmed) kind = 'timeConfirmed';
-    else if (old.kickoff !== m.kickoff) kind = 'timeChanged';
+    else if (!old.timeConfirmed && !m.timeConfirmed) {
+      // Both times are placeholders: only a move to another day matters.
+      if (toLocalDate(new Date(old.kickoff)) !== toLocalDate(new Date(m.kickoff))) kind = 'timeChanged';
+    } else if (old.kickoff !== m.kickoff) kind = 'timeChanged';
     if (kind) changes.push({ matchId: m.id, kind, previousKickoff: old.kickoff, kickoff: m.kickoff });
   }
   return changes;
