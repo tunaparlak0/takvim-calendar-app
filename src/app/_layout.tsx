@@ -35,10 +35,20 @@ function RootNavigator() {
           headerShadowVisible: false,
           headerBackTitle: 'Geri',
         }}>
-        <Stack.Protected guard={settings.onboardingDone}>
+        {/* Every app screen waits for onboarding; a fresh install always lands on it. */}
+        <Stack.Protected guard={settings.onboardingDone} redirectTo="onboarding">
           <Stack.Screen name="index" />
+          <Stack.Screen name="calendar" />
+          <Stack.Screen name="events/new" />
+          <Stack.Screen name="events/[id]" />
+          <Stack.Screen name="matches/[id]" />
+          <Stack.Screen name="days/[key]" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="settings/matches" />
+          <Stack.Screen name="settings/notifications" />
+          <Stack.Screen name="settings/about" />
         </Stack.Protected>
-        <Stack.Protected guard={!settings.onboardingDone}>
+        <Stack.Protected guard={!settings.onboardingDone} redirectTo="index">
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
       </Stack>

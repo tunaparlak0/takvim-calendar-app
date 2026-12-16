@@ -85,7 +85,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       await configureNotifications().catch((error) => console.warn('Notification setup failed:', error));
-      const loaded = await reload().catch(() => EMPTY_INPUT);
+      const loaded = await reload().catch((error) => {
+        console.warn('Loading data failed:', error);
+        return EMPTY_INPUT;
+      });
       if (cancelled) return;
       setReady(true);
       if (loaded.settings.onboardingDone) void refresh();
