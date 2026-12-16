@@ -1,0 +1,121 @@
+{
+  "events": [
+    {
+      "id": "1001",
+      "date": "2026-12-19T16:00Z",
+      "timeValid": false,
+      "league": { "slug": "tur.1" },
+      "seasonType": { "name": "2026-27 Turkish Super Lig" },
+      "competitions": [
+        {
+          "timeValid": false,
+          "venue": { "fullName": "Test Stadium" },
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "432", "displayName": "Galatasaray" } },
+            { "homeAway": "away", "team": { "id": "9078", "displayName": "Alanyaspor" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1002",
+      "date": "2026-12-08T20:00Z",
+      "timeValid": true,
+      "league": { "slug": "uefa.champions" },
+      "seasonType": { "name": "League Phase" },
+      "competitions": [
+        {
+          "timeValid": true,
+          "venue": { "fullName": "Test Arena" },
+          "status": { "type": { "name": "STATUS_FULL_TIME", "state": "post" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "887", "displayName": "AEK Athens" }, "score": { "value": 3, "displayValue": "3" } },
+            { "homeAway": "away", "team": { "id": "432", "displayName": "Galatasaray" }, "score": { "value": 3, "displayValue": "3" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1003",
+      "date": "2027-03-21T18:00Z",
+      "timeValid": true,
+      "league": { "slug": "tur.1" },
+      "seasonType": { "name": "2026-27 Turkish Super Lig" },
+      "competitions": [
+        {
+          "timeValid": true,
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "436", "displayName": "Fenerbahce" } },
+            { "homeAway": "away", "team": { "id": "432", "displayName": "Galatasaray" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1004",
+      "date": "2027-02-17T20:00Z",
+      "timeValid": true,
+      "league": { "slug": "uefa.champions" },
+      "seasonType": { "name": "Knockout Round Playoffs" },
+      "competitions": [
+        {
+          "timeValid": true,
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "432", "displayName": "Galatasaray" } },
+            { "homeAway": "away", "team": { "id": "131554", "displayName": "TBD Away" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1005",
+      "date": "2026-11-15T16:00Z",
+      "timeValid": true,
+      "league": { "slug": "tur.1" },
+      "seasonType": { "name": "2026-27 Turkish Super Lig" },
+      "competitions": [
+        {
+          "timeValid": true,
+          "status": { "type": { "name": "STATUS_POSTPONED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "6870", "displayName": "Kasimpasa" } },
+            { "homeAway": "away", "team": { "id": "432", "displayName": "Galatasaray" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1006",
+      "date": "2026-07-17T18:00Z",
+      "timeValid": true,
+      "league": { "slug": "club.friendly" },
+      "competitions": [
+        {
+          "status": { "type": { "name": "STATUS_FULL_TIME", "state": "post" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "432", "displayName": "Galatasaray" }, "score": { "value": 2 } },
+            { "homeAway": "away", "team": { "id": "999", "displayName": "Test FC" }, "score": { "value": 0 } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1007",
+      "date": "2027-01-08T15:00Z",
+      "timeValid": true,
+      "league": { "slug": "tur.cup" },
+      "competitions": [
+        {
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "432", "displayName": "Galatasaray" } },
+            { "homeAway": "away", "team": { "id": "998", "displayName": "Cup FC" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

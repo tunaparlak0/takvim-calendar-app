@@ -1,0 +1,36 @@
+{
+  "events": [
+    {
+      "id": "2001",
+      "date": "2027-06-08T17:00Z",
+      "timeValid": true,
+      "league": { "slug": "fifa.friendly" },
+      "seasonType": { "name": "2027 International Friendly" },
+      "competitions": [
+        {
+          "timeValid": true,
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "465", "displayName": "Türkiye" } },
+            { "homeAway": "away", "team": { "id": "468", "displayName": "Slovakia" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2002",
+      "date": "2027-06-01T17:00Z",
+      "timeValid": true,
+      "league": { "slug": "club.friendly" },
+      "competitions": [
+        {
+          "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre" } },
+          "competitors": [
+            { "homeAway": "home", "team": { "id": "465", "displayName": "Türkiye" } },
+            { "homeAway": "away", "team": { "id": "997", "displayName": "Trabzonspor" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

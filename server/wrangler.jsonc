@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "takvim-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Fixtures and holiday documents. Replace the id after `wrangler kv namespace create DATA`.
+  "kv_namespaces": [{ "binding": "DATA", "id": "00000000000000000000000000000000" }],
+  // Refresh all fixtures every 2 hours.
+  "triggers": { "crons": ["0 */2 * * *"] }
+}
