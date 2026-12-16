@@ -17,8 +17,8 @@ function detailLine(o: Occurrence, showDate: boolean): string {
   const parts: string[] = [];
   if (showDate) parts.push(formatShortDate(o.date));
   if (o.kind === 'match' && o.match) {
-    if (o.match.status === 'finished' && o.match.score) {
-      parts.push(`${o.match.score.home} – ${o.match.score.away}`);
+    if (o.match.status === 'finished') {
+      parts.push('Bitti');
     } else if (o.match.status === 'postponed') {
       parts.push('Ertelendi');
     } else if (o.match.status === 'cancelled') {
@@ -32,6 +32,13 @@ function detailLine(o: Occurrence, showDate: boolean): string {
     if (o.subtitle) parts.push(o.subtitle);
   }
   return parts.join(' · ');
+}
+
+/** "Galatasaray 2 – 2 Çorum FK" for finished matches, the plain title otherwise. */
+function titleOf(o: Occurrence): string {
+  const m = o.match;
+  if (m?.status === 'finished' && m.score) return `${m.homeTeam} ${m.score.home} – ${m.score.away} ${m.awayTeam}`;
+  return o.title;
 }
 
 export function EventCard({ occurrence: o, today, badge = null, showDate = true, onPress }: Props) {
@@ -51,7 +58,7 @@ export function EventCard({ occurrence: o, today, badge = null, showDate = true,
       </View>
       <View style={styles.body}>
         <Text numberOfLines={1} style={[styles.title, { color: c.text }]}>
-          {o.title}
+          {titleOf(o)}
         </Text>
         {detail ? (
           <Text numberOfLines={1} style={[styles.detail, { color: c.muted }]}>
