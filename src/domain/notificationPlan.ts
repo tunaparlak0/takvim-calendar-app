@@ -58,10 +58,25 @@ function notificationsFor(o: Occurrence): PlannedNotification[] {
   return [{ id: `${o.id}:day`, date: atLocalTime(o.date, MORNING), title: o.title, body: 'Bugün' }];
 }
 
+const LATER_DAY = /\s([2-9])\.\s*Gün$/;
+
+/** Multi-day holidays (Ramazan, Kurban Bayramı) get one reminder, on their first day. */
+function firstDaysOnly(occurrences: Occurrence[]): Occurrence[] {
+  const seen = new Set<string>();
+  return [...occurrences]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((o) => {
+      if (o.kind !== 'holiday') return true;
+      if (LATER_DAY.test(o.title) || seen.has(o.sourceId)) return false;
+      seen.add(o.sourceId);
+      return true;
+    });
+}
+
 /** Local notifications for important events only (spec 4.3), earliest first, capped. */
 export function planNotifications(occurrences: Occurrence[], settings: Settings, now: Date): PlannedNotification[] {
   if (!settings.notificationsEnabled) return [];
-  return occurrences
+  return firstDaysOnly(occurrences)
     .filter((o) => o.important && kindEnabled(o.kind, settings))
     .flatMap(notificationsFor)
     .filter((n) => n.date.getTime() > now.getTime())

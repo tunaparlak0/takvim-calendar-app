@@ -46,6 +46,27 @@ describe('planNotifications', () => {
     ]);
   });
 
+  test('a multi-day holiday sends one reminder, on its first day', () => {
+    const days = ['2027-05-16', '2027-05-17', '2027-05-18', '2027-05-19'].map((date, i) =>
+      makeOccurrence({
+        id: `holiday:kurban-bayrami:${date}`,
+        sourceId: 'kurban-bayrami',
+        kind: 'holiday',
+        date,
+        title: `Kurban Bayramı ${i + 1}. Gün`,
+        important: true,
+      }),
+    );
+    expect(planNotifications(days, settings, now)).toEqual([
+      {
+        id: 'holiday:kurban-bayrami:2027-05-16:day',
+        date: new Date('2027-05-16T06:00:00.000Z'),
+        title: 'Kurban Bayramı 1. Gün',
+        body: 'Bugün',
+      },
+    ]);
+  });
+
   test('normal events get nothing', () => {
     expect(planNotifications([{ ...birthday, important: false }], settings, now)).toEqual([]);
   });
