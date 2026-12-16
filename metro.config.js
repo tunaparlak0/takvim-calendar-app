@@ -1,4 +1,5 @@
 // Learn more https://docs.expo.dev/guides/customizing-metro/
+const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 /** @type {import('expo/metro-config').MetroConfig} */
@@ -16,7 +17,12 @@ config.server.enhanceMiddleware = (middleware) => {
   };
 };
 
-// The Cloudflare Worker in server/ is a separate package.
-config.resolver.blockList = [/[\\/]server[\\/].*/];
+// The Cloudflare Worker in ./server is a separate package. Match only that folder,
+// not every "server" directory inside node_modules.
+const serverDir = path.resolve(__dirname, 'server')
+  .split(path.sep)
+  .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('[\\\\/]');
+config.resolver.blockList = [new RegExp(`^${serverDir}[\\\\/]`)];
 
 module.exports = config;
