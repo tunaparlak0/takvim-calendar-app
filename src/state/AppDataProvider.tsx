@@ -1,3 +1,4 @@
+import type { Match } from '@shared/contract';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
@@ -17,6 +18,8 @@ export interface AppData {
   ready: boolean;
   settings: Settings;
   userEvents: UserEvent[];
+  /** Matches of the followed teams. */
+  matches: Match[];
   updateSettings(patch: Partial<Settings>): Promise<void>;
   occurrencesBetween(from: LocalDate, to: LocalDate): Occurrence[];
   badges: ChangeBadges;
@@ -159,6 +162,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     ready,
     settings: input.settings,
     userEvents: input.userEvents,
+    matches: input.matches,
     updateSettings,
     occurrencesBetween,
     badges,

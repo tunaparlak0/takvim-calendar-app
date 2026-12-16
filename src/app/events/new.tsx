@@ -1,10 +1,19 @@
-import { Text, View } from 'react-native';
+import { EventForm } from '@/components/EventForm';
+import { Screen } from '@/components/Screen';
+import { useAppData } from '@/state/AppDataProvider';
+import { goBack } from '@/state/navigation';
 
-// Placeholder; the real screen is added by a later task of the plan.
-export default function Placeholder() {
+export default function NewEvent() {
+  const { saveEvent } = useAppData();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Yakında</Text>
-    </View>
+    <Screen title="Yeni etkinlik">
+      <EventForm
+        initial={null}
+        onSubmit={async (e) => {
+          await saveEvent(e);
+          goBack();
+        }}
+      />
+    </Screen>
   );
 }
