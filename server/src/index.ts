@@ -26,17 +26,26 @@ async function fetchJson(url: string): Promise<unknown> {
  */
 export async function refreshTeam(env: Env, team: TeamKey): Promise<FixturesDocument> {
   const urls = scheduleUrls(team);
-  const [upcoming, ...finished] = await Promise.all([urls.upcoming, ...urls.finished].map(fetchJson));
-  const matches = mergeMatches(
-    ...finished.map((json) => parseEspnSchedule(json, team)),
-    parseEspnSchedule(upcoming, team),
-  );
+  // Upcoming matches must arrive; a failing finished-results call is tolerated.
+  const upcoming = parseEspnSchedule(await fetchJson(urls.upcoming), team);
+  const finished = (await Promise.allSettled(urls.finished.map(fetchJson))).flatMap((result) => {
+    if (result.status === 'fulfilled') return [parseEspnSchedule(result.value, team)];
+    console.warn(`finished schedule for ${team} failed:`, result.reason);
+    return [];
+  });
 
   const key = `fixtures:${team}`;
-  if (matches.length === 0) {
-    const stored = await env.DATA.get<FixturesDocument>(key, 'json');
-    if (stored && stored.matches.length > 0) throw new Error(`ESPN returned no matches for ${team}`);
+  const stored = (await env.DATA.get<FixturesDocument>(key, 'json'))?.matches ?? [];
+  const now = Date.now();
+  const storedPast = stored.filter((m) => Date.parse(m.kickoff) < now);
+  const storedUpcoming = stored.filter((m) => Date.parse(m.kickoff) >= now && m.status === 'scheduled');
+  if (upcoming.length === 0 && storedUpcoming.length > 0) {
+    throw new Error(`ESPN returned no upcoming matches for ${team}`);
   }
+
+  // Past results already stored survive a failed finished call; fresh data wins.
+  const matches = mergeMatches(storedPast, ...finished, upcoming);
+  if (matches.length === 0 && stored.length > 0) throw new Error(`ESPN returned no matches for ${team}`);
 
   const doc: FixturesDocument = { team, generatedAt: new Date().toISOString(), matches };
   await env.DATA.put(key, JSON.stringify(doc));

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import type { FixturesDocument, HolidaysDocument } from '../../shared/contract';
 import worker from '../src/index';
 import club from './fixtures/espn-club.json';
+import national from './fixtures/espn-national.json';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -77,6 +78,38 @@ describe('cron', () => {
     mockUpstream(() => json({ events: [] }));
     await runCron();
     expect(await env.DATA.get('fixtures:gs', 'json')).toEqual(before);
+  });
+});
+
+describe('partial ESPN failures', () => {
+  it('a failing finished competition does not block the national team', async () => {
+    mockUpstream((url) => {
+      if (!url.includes('espn.com')) return json({}, 404);
+      if (url.includes('fixture=true')) return json(national);
+      if (url.includes('/fifa.friendly/')) return json({}, 500);
+      return json({ events: [] });
+    });
+    await runCron();
+    const tr = await env.DATA.get<FixturesDocument>('fixtures:tr', 'json');
+    expect(tr?.matches.map((m) => m.id)).toEqual(['2001']);
+  });
+
+  it('an empty upcoming answer keeps the stored upcoming matches', async () => {
+    mockUpstream((url) => (url.includes('espn.com') ? json(club) : json({}, 404)));
+    await runCron();
+    const before = await env.DATA.get<FixturesDocument>('fixtures:gs', 'json');
+    mockUpstream((url) => (url.includes('fixture=true') ? json({ events: [] }) : json(club)));
+    await runCron();
+    expect(await env.DATA.get('fixtures:gs', 'json')).toEqual(before);
+  });
+
+  it('a failing finished call keeps the stored past matches', async () => {
+    mockUpstream((url) => (url.includes('espn.com') ? json(club) : json({}, 404)));
+    await runCron();
+    mockUpstream((url) => (url.includes('fixture=true') ? json(club) : json({}, 500)));
+    await runCron();
+    const gs = await env.DATA.get<FixturesDocument>('fixtures:gs', 'json');
+    expect(gs?.matches.map((m) => m.id)).toEqual(expect.arrayContaining(['1002', '1005']));
   });
 });
 
