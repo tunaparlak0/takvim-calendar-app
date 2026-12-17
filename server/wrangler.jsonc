@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   // Fixtures and holiday documents. Replace the id after `wrangler kv namespace create DATA`.
   "kv_namespaces": [{ "binding": "DATA", "id": "00000000000000000000000000000000" }],
+  // `wrangler dev` listens on every interface so a phone on the same Wi-Fi can reach it.
+  "dev": { "ip": "0.0.0.0" },
   // Refresh all fixtures every 2 hours.
   "triggers": { "crons": ["0 */2 * * *"] }
 }

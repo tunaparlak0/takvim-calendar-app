@@ -1,7 +1,16 @@
 import type { FixturesDocument, HolidaysDocument, TeamKey } from '@shared/contract';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+import { resolveApiUrl } from './apiUrl';
 
-/** The Takvim Worker; must be read with dot notation so Expo inlines it. */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL;
+/**
+ * The Takvim Worker. The env var must be read with dot notation so Expo inlines it.
+ * On a phone in development, a localhost address is pointed at the dev machine.
+ */
+export const API_URL = resolveApiUrl(
+  process.env.EXPO_PUBLIC_API_URL,
+  Platform.OS === 'web' ? undefined : Constants.expoConfig?.hostUri,
+);
 
 const TIMEOUT_MS = 15_000;
 
