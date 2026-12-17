@@ -59,6 +59,7 @@ export default function Onboarding() {
               <SecondaryButton
                 c={c}
                 label="Hayır"
+                flex
                 onPress={() => {
                   setNationalTeam(false);
                   setStep('notifications');
@@ -113,13 +114,13 @@ function PrimaryButton({ c, label, onPress, disabled, flex }: ButtonProps) {
   );
 }
 
-function SecondaryButton({ c, label, onPress, disabled }: ButtonProps) {
+function SecondaryButton({ c, label, onPress, disabled, flex }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, styles.flex, { backgroundColor: c.chip, opacity: disabled ? 0.4 : 1 }]}>
+      style={[styles.button, { backgroundColor: c.chip, opacity: disabled ? 0.4 : 1 }, flex && styles.flex]}>
       <Text style={[styles.buttonText, { color: c.text }]}>{label}</Text>
     </Pressable>
   );
