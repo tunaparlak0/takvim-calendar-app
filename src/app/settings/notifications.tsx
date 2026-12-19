@@ -45,7 +45,7 @@ export default function NotificationSettings() {
           disabled={off}
         />
         <SwitchRow
-          label="Özel günler"
+          label="Kendi etkinliklerin"
           hint="O gün 09:00'da"
           value={settings.notifySpecialDays}
           onChange={(notifySpecialDays) => updateSettings({ notifySpecialDays })}

@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 export const DB_NAME = 'takvim.db';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 /** Creates or upgrades the schema, tracked with PRAGMA user_version. */
 export async function migrateDb(db: SQLiteDatabase): Promise<void> {
@@ -46,6 +46,23 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 `);
     version = 1;
+  }
+
+  if (version === 1) {
+    // Event types, times and per-event reminders. Old 'special' days become 'other';
+    // important old events keep the reminders they used to get.
+    // One transaction with the version bump, so a crash cannot leave half a migration.
+    await db.execAsync(`
+BEGIN;
+ALTER TABLE user_events ADD COLUMN time TEXT;
+ALTER TABLE user_events ADD COLUMN reminders TEXT NOT NULL DEFAULT '[]';
+UPDATE user_events SET kind = 'other' WHERE kind = 'special';
+UPDATE user_events SET reminders = '["day1","atTime"]' WHERE kind = 'birthday' AND important = 1;
+UPDATE user_events SET reminders = '["atTime"]' WHERE kind = 'other' AND important = 1;
+PRAGMA user_version = 2;
+COMMIT;
+`);
+    version = 2;
   }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);

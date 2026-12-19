@@ -10,7 +10,7 @@ describe('validateUserEvent', () => {
 
   test('name or title is required', () => {
     expect(validateUserEvent(makeEvent({ title: '  ' }), YEAR)).toBe('İsim gerekli.');
-    expect(validateUserEvent(makeEvent({ kind: 'special', title: '' }), YEAR)).toBe('Başlık gerekli.');
+    expect(validateUserEvent(makeEvent({ kind: 'exam', title: '' }), YEAR)).toBe('Başlık gerekli.');
   });
 
   test('31 April is not a date', () => {
@@ -28,14 +28,24 @@ describe('validateUserEvent', () => {
     expect(validateUserEvent(makeEvent({ year: 1850 }), YEAR)).toBe('Doğum yılı geçerli değil.');
   });
 
-  test('a one-time special day needs its year', () => {
-    const once = makeEvent({ kind: 'special', title: 'Mezuniyet', repeat: 'once', year: null });
-    expect(validateUserEvent(once, YEAR)).toBe('Bir kezlik gün için yıl gerekli.');
+  test('a one-time event needs its year', () => {
+    const once = makeEvent({ kind: 'other', title: 'Mezuniyet', repeat: 'once', year: null });
+    expect(validateUserEvent(once, YEAR)).toBe('Bir kezlik etkinlik için yıl gerekli.');
     expect(validateUserEvent({ ...once, year: 2027 }, YEAR)).toBeNull();
   });
 
   test('month and day must be in range', () => {
     expect(validateUserEvent(makeEvent({ month: 13 }), YEAR)).toBe('Bu tarih geçerli değil.');
     expect(validateUserEvent(makeEvent({ day: 0 }), YEAR)).toBe('Bu tarih geçerli değil.');
+  });
+
+  test('a time must be a real HH:mm time', () => {
+    const exam = makeEvent({ kind: 'exam', title: 'Matematik', repeat: 'once', year: 2027 });
+    expect(validateUserEvent({ ...exam, time: '10:00' }, YEAR)).toBeNull();
+    expect(validateUserEvent({ ...exam, time: '25:00' }, YEAR)).toBe('Saat geçerli değil.');
+  });
+
+  test('a birthday always repeats every year', () => {
+    expect(validateUserEvent(makeEvent({ repeat: 'once' }), YEAR)).toBe('Doğum günü her yıl tekrar eder.');
   });
 });

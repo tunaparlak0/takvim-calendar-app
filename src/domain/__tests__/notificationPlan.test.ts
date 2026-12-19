@@ -1,4 +1,4 @@
-import { makeMatch, makeOccurrence, makeSettings } from '@/test-utils/factories';
+import { makeEvent, makeMatch, makeOccurrence, makeSettings } from '@/test-utils/factories';
 import { addDays } from '../dates';
 import { matchChangeNotification, NOTIFICATION_LIMIT, planNotifications } from '../notificationPlan';
 import { matchOccurrence } from '../occurrences';
@@ -14,19 +14,35 @@ const birthday = makeOccurrence({
   title: 'Ayşe',
   important: true,
   age: 27,
+  event: makeEvent({ reminders: ['day1', 'atTime'] }),
 });
 
+/** A user event occurrence on 18 December 2026 with the given type, time and reminders. */
+function userOccurrence(overrides: Partial<Parameters<typeof makeEvent>[0]> = {}) {
+  const event = makeEvent({ id: 'x1', kind: 'exam', title: 'Matematik', repeat: 'once', year: 2026, ...overrides });
+  return makeOccurrence({
+    id: 'special:x1:2026-12-18',
+    sourceId: 'x1',
+    kind: 'special',
+    date: '2026-12-18',
+    time: event.time,
+    title: event.title,
+    important: event.important,
+    event,
+  });
+}
+
 describe('planNotifications', () => {
-  test('birthday gets eve and day reminders', () => {
+  test('a birthday reminds the day before and on the day, at 09:00', () => {
     expect(planNotifications([birthday], settings, now)).toEqual([
       {
-        id: 'birthday:e1:2026-12-18:eve',
-        date: new Date('2026-12-17T17:00:00.000Z'),
+        id: 'birthday:e1:2026-12-18:day1',
+        date: new Date('2026-12-17T06:00:00.000Z'),
         title: 'Yarın doğum günü',
         body: "Yarın Ayşe'nin doğum günü.",
       },
       {
-        id: 'birthday:e1:2026-12-18:day',
+        id: 'birthday:e1:2026-12-18:atTime',
         date: new Date('2026-12-18T06:00:00.000Z'),
         title: 'Bugün doğum günü',
         body: "Bugün Ayşe'nin doğum günü. 27 yaşına giriyor.",
@@ -37,6 +53,41 @@ describe('planNotifications', () => {
   test('birthday without age leaves out the age sentence', () => {
     const [, day] = planNotifications([{ ...birthday, age: null }], settings, now);
     expect(day.body).toBe("Bugün Ayşe'nin doğum günü.");
+  });
+
+  test('a timed exam gets each reminder the user picked, counted from its time', () => {
+    const exam = userOccurrence({ time: '10:00', reminders: ['atTime', 'min15', 'hour1', 'day1'] });
+    expect(planNotifications([exam], settings, now)).toEqual([
+      { id: 'special:x1:2026-12-18:day1', date: new Date('2026-12-17T07:00:00.000Z'), title: 'Matematik', body: 'Yarın · 10:00 · Sınav' },
+      { id: 'special:x1:2026-12-18:hour1', date: new Date('2026-12-18T06:00:00.000Z'), title: 'Matematik', body: '1 saat sonra · 10:00 · Sınav' },
+      { id: 'special:x1:2026-12-18:min15', date: new Date('2026-12-18T06:45:00.000Z'), title: 'Matematik', body: '15 dakika sonra · 10:00 · Sınav' },
+      { id: 'special:x1:2026-12-18:atTime', date: new Date('2026-12-18T07:00:00.000Z'), title: 'Matematik', body: 'Şimdi · 10:00 · Sınav' },
+    ]);
+  });
+
+  test('a week-before reminder names the date', () => {
+    const exam = userOccurrence({ month: 12, day: 25, time: null, reminders: ['week1'] });
+    const occurrence = { ...exam, id: 'special:x1:2026-12-25', date: '2026-12-25' };
+    expect(planNotifications([occurrence], settings, now)).toEqual([
+      {
+        id: 'special:x1:2026-12-25:week1',
+        date: new Date('2026-12-18T06:00:00.000Z'),
+        title: 'Matematik',
+        body: '1 hafta sonra · 25 Aralık Cuma · Sınav',
+      },
+    ]);
+  });
+
+  test('an all-day event ignores minute and hour reminders', () => {
+    const exam = userOccurrence({ time: null, reminders: ['hour1', 'min15', 'atTime'] });
+    expect(planNotifications([exam], settings, now)).toEqual([
+      { id: 'special:x1:2026-12-18:atTime', date: new Date('2026-12-18T06:00:00.000Z'), title: 'Matematik', body: 'Bugün · Sınav' },
+    ]);
+  });
+
+  test('user events follow their reminders, not the important switch', () => {
+    expect(planNotifications([userOccurrence({ important: false, reminders: ['atTime'] })], settings, now)).toHaveLength(1);
+    expect(planNotifications([userOccurrence({ important: true, reminders: [] })], settings, now)).toEqual([]);
   });
 
   test('other important days get a morning reminder', () => {
@@ -67,8 +118,9 @@ describe('planNotifications', () => {
     ]);
   });
 
-  test('normal events get nothing', () => {
-    expect(planNotifications([{ ...birthday, important: false }], settings, now)).toEqual([]);
+  test('days that are not important get nothing', () => {
+    const wellKnown = makeOccurrence({ kind: 'wellKnown', date: '2026-12-20', important: false });
+    expect(planNotifications([wellKnown], settings, now)).toEqual([]);
   });
 
   test('confirmed match reminder one hour before', () => {
@@ -105,19 +157,19 @@ describe('planNotifications', () => {
     expect(planNotifications([derby], makeSettings({ notifyMatches: false }), now)).toEqual([]);
     const wellKnown = makeOccurrence({ kind: 'wellKnown', date: '2026-12-20', important: true });
     expect(planNotifications([wellKnown], makeSettings({ notifyHolidays: false }), now)).toEqual([]);
-    const special = makeOccurrence({ kind: 'special', date: '2026-12-20', important: true });
-    expect(planNotifications([special], makeSettings({ notifySpecialDays: false }), now)).toEqual([]);
+    const exam = userOccurrence({ reminders: ['atTime'] });
+    expect(planNotifications([exam], makeSettings({ notifySpecialDays: false }), now)).toEqual([]);
   });
 
   test('capped at 60, earliest first', () => {
     const many = Array.from({ length: 70 }, (_, i) =>
-      makeOccurrence({ id: `special:s:${i}`, kind: 'special', date: addDays('2026-12-17', i), important: true }),
+      makeOccurrence({ id: `holiday:h:${i}`, sourceId: `h${i}`, kind: 'holiday', date: addDays('2026-12-17', i), important: true }),
     );
     const plan = planNotifications([...many].reverse(), settings, now);
     expect(NOTIFICATION_LIMIT).toBe(60);
     expect(plan).toHaveLength(60);
-    expect(plan[0].id).toBe('special:s:0:day');
-    expect(plan[59].id).toBe('special:s:59:day');
+    expect(plan[0].id).toBe('holiday:h:0:day');
+    expect(plan[59].id).toBe('holiday:h:59:day');
   });
 });
 

@@ -91,6 +91,13 @@ export function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
+/** True for a real calendar day written as "YYYY-MM-DD", e.g. from a route param. */
+export function isLocalDate(value: unknown): value is LocalDate {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const { year, month, day } = parseLocalDate(value);
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month);
+}
+
 /** Weeks of the month, Monday first; days outside the month are null. */
 export function monthGrid(year: number, month: number): (LocalDate | null)[][] {
   const first = makeLocalDate(year, month, 1);

@@ -1,6 +1,7 @@
 import type { Holiday, Match } from '@shared/contract';
 import { holidayDays, wellKnownDays } from './builtInDays';
 import { isLeapYear, localTime, makeLocalDate, parseLocalDate, toLocalDate, type LocalDate } from './dates';
+import { eventKindInfo, occurrenceKindOf } from './eventKinds';
 import { matchImportance, resolveDayImportance } from './importance';
 import { followedTeams } from './teams';
 import type { BuiltInDay, Occurrence, Settings, UserEvent } from './types';
@@ -27,26 +28,29 @@ export function matchOccurrence(m: Match): Occurrence {
     important: matchImportance(m),
     age: null,
     match: m,
+    event: null,
   };
 }
 
 function userEventOccurrence(e: UserEvent, year: number): Occurrence | null {
-  if (e.kind === 'special' && e.repeat === 'once' && e.year !== year) return null;
+  if (e.repeat === 'once' && e.kind !== 'birthday' && e.year !== year) return null;
   const day = e.month === 2 && e.day === 29 && !isLeapYear(year) ? 28 : e.day;
   const age = e.kind === 'birthday' && e.year !== null ? year - e.year : null;
   if (age !== null && age < 0) return null;
   const date = makeLocalDate(year, e.month, day);
+  const kind = occurrenceKindOf(e.kind);
   return {
-    id: `${e.kind}:${e.id}:${date}`,
+    id: `${kind}:${e.id}:${date}`,
     sourceId: e.id,
-    kind: e.kind,
+    kind,
     date,
-    time: null,
+    time: e.time,
     title: e.title,
-    subtitle: null,
+    subtitle: e.kind === 'birthday' ? null : eventKindInfo(e.kind).label,
     important: e.important,
     age,
     match: null,
+    event: e,
   };
 }
 
@@ -62,6 +66,7 @@ function builtInOccurrence(day: BuiltInDay, overrides: Record<string, boolean>):
     important: resolveDayImportance(day, overrides),
     age: null,
     match: null,
+    event: null,
   };
 }
 

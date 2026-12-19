@@ -1,4 +1,5 @@
 import { daysInMonth } from './dates';
+import { TIME_PATTERN } from './eventKinds';
 import type { UserEvent } from './types';
 
 const EARLIEST_BIRTH_YEAR = 1900;
@@ -13,7 +14,9 @@ export function validateUserEvent(e: UserEvent, currentYear: number): string | n
     if (e.year > currentYear) return 'Doğum yılı gelecekte olamaz.';
     if (e.year < EARLIEST_BIRTH_YEAR) return 'Doğum yılı geçerli değil.';
   }
-  if (e.kind === 'special' && e.repeat === 'once' && e.year === null) return 'Bir kezlik gün için yıl gerekli.';
+  if (e.kind === 'birthday' && e.repeat !== 'yearly') return 'Doğum günü her yıl tekrar eder.';
+  if (e.kind !== 'birthday' && e.repeat === 'once' && e.year === null) return 'Bir kezlik etkinlik için yıl gerekli.';
+  if (e.time !== null && !TIME_PATTERN.test(e.time)) return 'Saat geçerli değil.';
 
   const validMonth = Number.isInteger(e.month) && e.month >= 1 && e.month <= 12;
   const lastDay = validMonth ? daysInMonth(e.year ?? ANY_LEAP_YEAR, e.month) : 0;

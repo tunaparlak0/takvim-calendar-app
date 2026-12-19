@@ -6,6 +6,7 @@ import { EventForm } from '@/components/EventForm';
 import { Group, Row } from '@/components/Field';
 import { Screen } from '@/components/Screen';
 import { addDays, daysBetween, formatShortDate, MONTH_NAMES, toLocalDate } from '@/domain/dates';
+import { eventKindInfo, REMINDER_LABELS } from '@/domain/eventKinds';
 import { countdownLabel } from '@/domain/text';
 import { useAppData } from '@/state/AppDataProvider';
 import { goBack } from '@/state/navigation';
@@ -43,8 +44,10 @@ export default function EventDetail() {
   const today = toLocalDate(new Date());
   const next = occurrencesBetween(today, addDays(today, 366)).find((o) => o.sourceId === event.id);
   const dateText = `${event.day} ${MONTH_NAMES[event.month - 1]}${event.year ? ` ${event.year}` : ''}`;
-  const kindText =
-    event.kind === 'birthday' ? 'Doğum günü' : event.repeat === 'yearly' ? 'Özel gün · her yıl' : 'Özel gün · bir kez';
+  const kindInfo = eventKindInfo(event.kind);
+  const kindText = `${kindInfo.icon} ${kindInfo.label} · ${event.repeat === 'yearly' ? 'her yıl' : 'bir kez'}`;
+  const reminderText =
+    event.reminders.length === 0 ? 'Yok' : event.reminders.map((r) => REMINDER_LABELS[r]).join(', ');
 
   async function remove() {
     if (!event) return;
@@ -55,7 +58,7 @@ export default function EventDetail() {
   }
 
   return (
-    <Screen title={event.kind === 'birthday' ? 'Doğum günü' : 'Özel gün'}>
+    <Screen title={kindInfo.label}>
       <Text style={[styles.title, { color: c.text }]}>{event.title}</Text>
       <Text style={[styles.kind, { color: c.muted }]}>{kindText}</Text>
 
@@ -63,6 +66,10 @@ export default function EventDetail() {
         <Row>
           <Text style={[styles.label, { color: c.muted }]}>Tarih</Text>
           <Text style={[styles.value, { color: c.text }]}>{dateText}</Text>
+        </Row>
+        <Row>
+          <Text style={[styles.label, { color: c.muted }]}>Saat</Text>
+          <Text style={[styles.value, { color: c.text }]}>{event.time ?? 'Tüm gün'}</Text>
         </Row>
         {next ? (
           <Row>
@@ -73,6 +80,10 @@ export default function EventDetail() {
             </Text>
           </Row>
         ) : null}
+        <Row>
+          <Text style={[styles.label, { color: c.muted }]}>Hatırlatma</Text>
+          <Text style={[styles.value, { color: c.text }]}>{reminderText}</Text>
+        </Row>
         <Row last={!event.note}>
           <Text style={[styles.label, { color: c.muted }]}>Önemli</Text>
           <Text style={[styles.value, { color: c.text }]}>{event.important ? 'Evet' : 'Hayır'}</Text>

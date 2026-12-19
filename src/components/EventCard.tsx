@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { daysBetween, formatShortDate, type LocalDate } from '@/domain/dates';
 import { countdownLabel } from '@/domain/text';
+import { eventKindInfo } from '@/domain/eventKinds';
 import type { Occurrence } from '@/domain/types';
 import { KIND_COLORS, KIND_ICONS, useThemeColors } from '@/theme/colors';
 
@@ -28,6 +29,7 @@ function detailLine(o: Occurrence, showDate: boolean): string {
     }
     if (o.subtitle) parts.push(o.subtitle);
   } else {
+    if (o.time) parts.push(o.time);
     if (o.age !== null) parts.push(`${o.age} yaşına giriyor`);
     if (o.subtitle) parts.push(o.subtitle);
   }
@@ -44,7 +46,11 @@ function titleOf(o: Occurrence): string {
 export function EventCard({ occurrence: o, today, badge = null, showDate = true, onPress }: Props) {
   const c = useThemeColors();
   const days = daysBetween(today, o.date);
-  const icon = o.kind === 'match' && o.match?.team === 'tr' ? '🇹🇷' : KIND_ICONS[o.kind];
+  const icon = o.event
+    ? eventKindInfo(o.event.kind).icon
+    : o.kind === 'match' && o.match?.team === 'tr'
+      ? '🇹🇷'
+      : KIND_ICONS[o.kind];
   const detail = detailLine(o, showDate);
   const highlight = days === 0 && o.important;
 

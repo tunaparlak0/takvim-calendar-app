@@ -27,6 +27,7 @@ describe('birthdays', () => {
         important: true,
         age: 27,
         match: null,
+        event: makeEvent(),
       },
     ]);
   });
@@ -56,17 +57,31 @@ describe('birthdays', () => {
   });
 });
 
-describe('special days', () => {
-  test('once special day only in its year', () => {
-    const once = makeEvent({ kind: 'special', title: 'Mezuniyet', repeat: 'once', year: 2026, month: 6, day: 20 });
+describe('other user events', () => {
+  test('a one-time event only in its year', () => {
+    const once = makeEvent({ kind: 'other', title: 'Mezuniyet', repeat: 'once', year: 2026, month: 6, day: 20 });
     expect(onlyKind('special', buildOccurrences(input({ userEvents: [once] }), '2026-01-01', '2026-12-31'))).toHaveLength(1);
     expect(onlyKind('special', buildOccurrences(input({ userEvents: [once] }), '2027-01-01', '2027-12-31'))).toHaveLength(0);
   });
 
-  test('special day keeps its importance and note-free subtitle', () => {
-    const normal = makeEvent({ kind: 'special', title: 'Yıldönümü', important: false, year: null });
+  test('a yearly event keeps its importance and has no age', () => {
+    const normal = makeEvent({ kind: 'anniversary', title: 'Evlilik yıldönümü', important: false, year: null });
     const [o] = buildOccurrences(input({ userEvents: [normal] }), '2026-12-18', '2026-12-18');
     expect(o).toMatchObject({ kind: 'special', important: false, age: null });
+  });
+
+  test('a timed exam carries its time, its type as subtitle and the event itself', () => {
+    const exam = makeEvent({ id: 'x1', kind: 'exam', title: 'Matematik', repeat: 'once', year: 2026, time: '10:00' });
+    const [o] = buildOccurrences(input({ userEvents: [exam] }), '2026-12-18', '2026-12-18');
+    expect(o).toMatchObject({ id: 'special:x1:2026-12-18', kind: 'special', time: '10:00', subtitle: 'Sınav', event: exam });
+  });
+
+  test('events on the same day are ordered by time, all-day first', () => {
+    const late = makeEvent({ id: 'a', kind: 'appointment', title: 'Diş', repeat: 'once', year: 2026, time: '16:00' });
+    const early = makeEvent({ id: 'b', kind: 'exam', title: 'Zz sınav', repeat: 'once', year: 2026, time: '09:00' });
+    const allDay = makeEvent({ id: 'c', kind: 'other', title: 'Zzz', repeat: 'once', year: 2026 });
+    const result = buildOccurrences(input({ userEvents: [late, early, allDay] }), '2026-12-18', '2026-12-18');
+    expect(result.map((o) => o.sourceId)).toEqual(['c', 'b', 'a']);
   });
 });
 

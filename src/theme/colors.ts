@@ -16,12 +16,12 @@ export const KIND_ICONS: Record<OccurrenceKind, string> = {
   match: '⚽',
   holiday: '🎉',
   wellKnown: '📅',
-  special: '⭐',
+  special: '📌',
 };
 
 export const KIND_LABELS: { kind: OccurrenceKind; label: string }[] = [
   { kind: 'birthday', label: 'Doğum günü' },
-  { kind: 'special', label: 'Özel gün' },
+  { kind: 'special', label: 'Etkinlik' },
   { kind: 'holiday', label: 'Tatil' },
   { kind: 'match', label: 'Maç' },
 ];

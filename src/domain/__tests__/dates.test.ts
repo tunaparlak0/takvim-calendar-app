@@ -1,5 +1,6 @@
 import {
   addDays,
+  isLocalDate,
   atLocalTime,
   daysBetween,
   endOfWeek,
@@ -91,5 +92,20 @@ describe('Turkish formatting', () => {
 
   test('weekday labels start on Monday', () => {
     expect(WEEKDAY_SHORT).toEqual(['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']);
+  });
+});
+
+describe('isLocalDate', () => {
+  test('accepts a real YYYY-MM-DD day', () => {
+    expect(isLocalDate('2026-12-24')).toBe(true);
+    expect(isLocalDate('2028-02-29')).toBe(true);
+  });
+
+  test('rejects anything else', () => {
+    expect(isLocalDate(undefined)).toBe(false);
+    expect(isLocalDate('2026-12')).toBe(false);
+    expect(isLocalDate('2026-13-01')).toBe(false);
+    expect(isLocalDate('2027-02-29')).toBe(false);
+    expect(isLocalDate(['2026-12-24'])).toBe(false);
   });
 });

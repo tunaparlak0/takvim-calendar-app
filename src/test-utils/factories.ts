@@ -30,8 +30,10 @@ export function makeEvent(overrides: Partial<UserEvent> = {}): UserEvent {
     month: 12,
     day: 18,
     year: 1999,
+    time: null,
     repeat: 'yearly',
     important: true,
+    reminders: [],
     note: null,
     ...overrides,
   };
@@ -65,6 +67,7 @@ export function makeOccurrence(overrides: Partial<Occurrence> = {}): Occurrence 
     important: false,
     age: null,
     match: null,
+    event: null,
     ...overrides,
   };
 }

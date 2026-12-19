@@ -27,21 +27,39 @@ export const DEFAULT_SETTINGS: Settings = {
   notifyMatches: true,
 };
 
-/** A birthday or special day the user entered. */
+export type UserEventKind =
+  | 'birthday'
+  | 'anniversary'
+  | 'exam'
+  | 'interview'
+  | 'appointment'
+  | 'celebration'
+  | 'other';
+
+/** When a reminder fires, relative to the event (all-day events count from 09:00). */
+export type ReminderOffset = 'atTime' | 'min15' | 'hour1' | 'day1' | 'week1';
+
+/** An event the user entered: a birthday, an exam, an interview and so on. */
 export interface UserEvent {
   id: string;
-  kind: 'birthday' | 'special';
-  /** The person's name for birthdays, the day's title otherwise. */
+  kind: UserEventKind;
+  /** The person's name for birthdays, the event's title otherwise. */
   title: string;
   month: number;
   day: number;
-  /** Birth year for birthdays (optional); the only year of a one-time special day. */
+  /** Birth year for birthdays (optional); the only year of a one-time event. */
   year: number | null;
+  /** Local "HH:mm", or null for an all-day event. */
+  time: string | null;
   repeat: 'yearly' | 'once';
+  /** Only decides the home screen's "Yaklaşan önemli" section. */
   important: boolean;
+  /** The reminders the user picked; empty means no notification. */
+  reminders: ReminderOffset[];
   note: string | null;
 }
 
+/** Calendar kinds: `special` covers every user event that is not a birthday. */
 export type OccurrenceKind = 'birthday' | 'special' | 'holiday' | 'wellKnown' | 'match';
 
 /** One thing happening on one day, whatever its source. */
@@ -57,6 +75,8 @@ export interface Occurrence {
   important: boolean;
   age: number | null;
   match: Match | null;
+  /** The user event this occurrence comes from, or null. */
+  event: UserEvent | null;
 }
 
 /** A holiday from the server or a well-known day computed in the app. */
