@@ -8,6 +8,7 @@ import { MonthGrid } from '@/components/MonthGrid';
 import {
   daysInMonth,
   formatShortDate,
+  isLocalDate,
   makeLocalDate,
   MONTH_NAMES,
   parseLocalDate,
@@ -22,7 +23,6 @@ import { hrefFor } from '@/state/navigation';
 import { accentFor, KIND_LABELS, useThemeColors } from '@/theme/colors';
 
 const SWIPE_DISTANCE = 50;
-const isLocalDate = (v: unknown): v is LocalDate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export default function Calendar() {
   const c = useThemeColors();
@@ -132,6 +132,13 @@ export default function Calendar() {
             })}
           </View>
         )}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/events/new', params: { date: selected } })}
+          style={({ pressed }) => [styles.addButton, { borderColor: c.border, opacity: pressed ? 0.6 : 1 }]}>
+          <Text style={[styles.addText, { color: c.text }]}>+ Bu güne etkinlik ekle</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -148,6 +155,8 @@ const styles = StyleSheet.create({
   arrow: { fontSize: 28, paddingHorizontal: 8 },
   month: { fontSize: 22, fontWeight: '800' },
   legend: { flexDirection: 'row', justifyContent: 'center', gap: 14, flexWrap: 'wrap' },
+  addButton: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  addText: { fontSize: 15, fontWeight: '600' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendText: { fontSize: 12 },
   dayTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 4, marginHorizontal: 4 },

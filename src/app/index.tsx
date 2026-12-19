@@ -120,13 +120,18 @@ export default function Home() {
         ) : null}
       </ScrollView>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Etkinlik ekle"
-        onPress={() => router.push('/events/new')}
-        style={[styles.fab, { backgroundColor: c.text }]}>
-        <Text style={[styles.fabText, { color: c.background }]}>+</Text>
-      </Pressable>
+      {/* The lane keeps the button at the content column's edge on wide screens. */}
+      <View style={styles.fabLane}>
+        <View style={styles.fabColumn}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Etkinlik ekle"
+            onPress={() => router.push('/events/new')}
+            style={[styles.fab, { backgroundColor: c.text }]}>
+            <Text style={[styles.fabText, { color: c.background }]}>+</Text>
+          </Pressable>
+        </View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -146,10 +151,9 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   empty: { fontSize: 14, marginHorizontal: 4 },
   stale: { fontSize: 12, textAlign: 'center' },
+  fabLane: { position: 'absolute', left: 0, right: 0, bottom: 28, alignItems: 'center', pointerEvents: 'box-none' },
+  fabColumn: { width: '100%', maxWidth: 640, alignItems: 'flex-end', paddingHorizontal: 20, pointerEvents: 'box-none' },
   fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 28,
     width: 56,
     height: 56,
     borderRadius: 28,
